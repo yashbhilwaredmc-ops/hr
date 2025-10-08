@@ -2,8 +2,12 @@ from flask import Flask, render_template, request, jsonify, send_file
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin, urlparse
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
+try:
+    from selenium import webdriver
+    from selenium.webdriver.chrome.options import Options
+    SELENIUM_AVAILABLE = True
+except Exception:
+    SELENIUM_AVAILABLE = False
 from fake_useragent import UserAgent
 import pycountry
 import time
@@ -19,21 +23,31 @@ app = Flask(__name__)
 
 class WebHreflangChecker:
     def __init__(self):
-        self.setup_selenium()
+        # Do NOT initialize Selenium on import; Vercel/serverless may not have Chrome
+        self.driver = None
         
     def setup_selenium(self):
-        chrome_options = Options()
-        chrome_options.add_argument("--headless")
-        chrome_options.add_argument("--disable-gpu")
-        chrome_options.add_argument("--no-sandbox")
-        chrome_options.add_argument("--disable-dev-shm-usage")
-        self.driver = webdriver.Chrome(options=chrome_options)
+        if not SELENIUM_AVAILABLE:
+            self.driver = None
+            return
+        try:
+            chrome_options = Options()
+            chrome_options.add_argument("--headless=new")
+            chrome_options.add_argument("--disable-gpu")
+            chrome_options.add_argument("--no-sandbox")
+            chrome_options.add_argument("--disable-dev-shm-usage")
+            self.driver = webdriver.Chrome(options=chrome_options)
+        except Exception:
+            # If Chrome/Driver is unavailable, keep browser mode disabled
+            self.driver = None
         
     def try_all_methods(self, url):
         response = self.fetch_http(url)
         
-        if not response or self.is_blocked(response):
-            response = self.fetch_browser(url)
+        if (not response or self.is_blocked(response)) and SELENIUM_AVAILABLE:
+            browser_response = self.fetch_browser(url)
+            if browser_response:
+                response = browser_response
             
         return response
         
@@ -78,6 +92,10 @@ class WebHreflangChecker:
             
     def fetch_browser(self, url):
         try:
+            if self.driver is None:
+                self.setup_selenium()
+            if self.driver is None:
+                return None
             self.driver.get(url)
             time.sleep(3)
             
