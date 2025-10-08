@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional hreflang Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .main-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .table {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .table thead th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+        }
+        .progress-bar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+        .status-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status-error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .loading {
+            display: none;
+        }
+        .results-container {
+            display: none;
+        }
+        .url-input {
+            font-family: 'Courier New', monospace;
+        }
+        .alert {
+            border-radius: 8px;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header text-center py-4">
+                            <h1 class="mb-0">
+                                <i class="fas fa-globe-americas me-2"></i>
+                                Professional hreflang Analyzer
+                            </h1>
+                            <p class="mb-0 mt-2">Analyze hreflang tags and international SEO compliance</p>
+                        </div>
+                        <div class="card-body p-4">
+                            <!-- Configuration Panel -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Configuration</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-6 mb-3">
+                                                    <label for="singleUrl" class="form-label">Single URL</label>
+                                                    <input type="url" class="form-control url-input" id="singleUrl" 
+                                                           placeholder="https://example.com">
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label for="bulkUrls" class="form-label">Bulk URLs (one per line)</label>
+                                                    <textarea class="form-control url-input" id="bulkUrls" rows="4" 
+                                                              placeholder="https://example.com&#10;https://example.com/page1&#10;https://example.com/page2"></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-4 mb-3">
+                                                    <label for="method" class="form-label">Method</label>
+                                                    <select class="form-select" id="method">
+                                                        <option value="Auto">Auto</option>
+                                                        <option value="Direct HTTP">Direct HTTP</option>
+                                                        <option value="Browser Automation">Browser Automation</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-4 mb-3">
+                                                    <label for="threads" class="form-label">Threads</label>
+                                                    <input type="number" class="form-control" id="threads" value="3" min="1" max="10">
+                                                </div>
+                                                <div class="col-md-4 mb-3 d-flex align-items-end">
+                                                    <div class="btn-group w-100" role="group">
+                                                        <button type="button" class="btn btn-primary" id="analyzeSingle">
+                                                            <i class="fas fa-search me-1"></i>Analyze Single
+                                                        </button>
+                                                        <button type="button" class="btn btn-success" id="analyzeBulk">
+                                                            <i class="fas fa-list me-1"></i>Analyze Bulk
+                                                        </button>
+                                                        <button type="button" class="btn btn-warning" id="stopBtn" disabled>
+                                                            <i class="fas fa-stop me-1"></i>Stop
+                                                        </button>
+                                                        <button type="button" class="btn btn-info" id="exportBtn" disabled>
+                                                            <i class="fas fa-download me-1"></i>Export CSV
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Progress Panel -->
+                            <div class="row mb-4 loading" id="progressPanel">
+                                <div class="col-12">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span id="progressLabel">Processing...</span>
+                                                <span id="progressPercent">0%</span>
+                                            </div>
+                                            <div class="progress">
+                                                <div class="progress-bar" id="progressBar" role="progressbar" style="width: 0%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Results Panel -->
+                            <div class="row results-container" id="resultsPanel">
+                                <div class="col-12">
+                                    <div class="card">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <h5 class="mb-0"><i class="fas fa-table me-2"></i>Analysis Results</h5>
+                                            <span class="badge bg-primary" id="resultCount">0 results</span>
+                                        </div>
+                                        <div class="card-body p-0">
+                                            <div class="table-responsive">
+                                                <table class="table table-hover mb-0" id="resultsTable">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>URL</th>
+                                                            <th>Status</th>
+                                                            <th>Title</th>
+                                                            <th>Language</th>
+                                                            <th>Indexable</th>
+                                                            <th>Method</th>
+                                                            <th>User-Agent</th>
+                                                            <th>hreflang 1</th>
+                                                            <th>URL 1</th>
+                                                            <th>hreflang 2</th>
+                                                            <th>URL 2</th>
+                                                            <th>hreflang 3</th>
+                                                            <th>URL 3</th>
+                                                            <th>Issues</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="resultsBody">
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Status Messages -->
+                            <div id="statusMessages"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentResults = [];
+        let isProcessing = false;
+
+        // DOM Elements
+        const singleUrlInput = document.getElementById('singleUrl');
+        const bulkUrlsInput = document.getElementById('bulkUrls');
+        const methodSelect = document.getElementById('method');
+        const threadsInput = document.getElementById('threads');
+        const analyzeSingleBtn = document.getElementById('analyzeSingle');
+        const analyzeBulkBtn = document.getElementById('analyzeBulk');
+        const stopBtn = document.getElementById('stopBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const progressPanel = document.getElementById('progressPanel');
+        const progressLabel = document.getElementById('progressLabel');
+        const progressPercent = document.getElementById('progressPercent');
+        const progressBar = document.getElementById('progressBar');
+        const resultsPanel = document.getElementById('resultsPanel');
+        const resultsBody = document.getElementById('resultsBody');
+        const resultCount = document.getElementById('resultCount');
+        const statusMessages = document.getElementById('statusMessages');
+
+        // Event Listeners
+        analyzeSingleBtn.addEventListener('click', () => analyzeUrls(true));
+        analyzeBulkBtn.addEventListener('click', () => analyzeUrls(false));
+        stopBtn.addEventListener('click', stopProcessing);
+        exportBtn.addEventListener('click', exportResults);
+
+        function showMessage(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            statusMessages.appendChild(alertDiv);
+            
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+
+        function updateProgress(current, total, url) {
+            const percent = Math.round((current / total) * 100);
+            progressLabel.textContent = `Processing ${current} of ${total}: ${url.substring(0, 50)}...`;
+            progressPercent.textContent = `${percent}%`;
+            progressBar.style.width = `${percent}%`;
+        }
+
+        function addResultRow(result) {
+            const row = document.createElement('tr');
+            
+            const statusClass = result.status.includes('OK') ? 'status-success' : 'status-error';
+            const indexableIcon = result.indexable ? '<i class="fas fa-check text-success"></i>' : '<i class="fas fa-times text-danger"></i>';
+            
+            row.innerHTML = `
+                <td><a href="${result.url}" target="_blank" class="text-decoration-none">${result.url}</a></td>
+                <td><span class="status-badge ${statusClass}">${result.status}</span></td>
+                <td title="${result.title}">${result.title.substring(0, 30)}${result.title.length > 30 ? '...' : ''}</td>
+                <td>${result.language}</td>
+                <td class="text-center">${indexableIcon}</td>
+                <td>${result.method}</td>
+                <td title="${result.user_agent}">${result.user_agent.substring(0, 20)}${result.user_agent.length > 20 ? '...' : ''}</td>
+                <td>${result.hreflang_1 || ''}</td>
+                <td><a href="${result.url_1}" target="_blank" class="text-decoration-none">${result.url_1 ? result.url_1.substring(0, 20) + '...' : ''}</a></td>
+                <td>${result.hreflang_2 || ''}</td>
+                <td><a href="${result.url_2}" target="_blank" class="text-decoration-none">${result.url_2 ? result.url_2.substring(0, 20) + '...' : ''}</a></td>
+                <td>${result.hreflang_3 || ''}</td>
+                <td><a href="${result.url_3}" target="_blank" class="text-decoration-none">${result.url_3 ? result.url_3.substring(0, 20) + '...' : ''}</a></td>
+                <td title="${result.issues}">${result.issues.substring(0, 30)}${result.issues.length > 30 ? '...' : ''}</td>
+            `;
+            
+            resultsBody.appendChild(row);
+        }
+
+        function displayResults(results) {
+            resultsBody.innerHTML = '';
+            currentResults = results;
+            
+            results.forEach(result => {
+                // Transform result for display
+                const displayResult = {
+                    url: result.url,
+                    status: result.status,
+                    title: result.title,
+                    language: result.language,
+                    indexable: result.indexable,
+                    method: result.method,
+                    user_agent: result.user_agent,
+                    hreflang_1: result.hreflang_tags[0]?.hreflang || '',
+                    url_1: result.hreflang_tags[0]?.url || '',
+                    hreflang_2: result.hreflang_tags[1]?.hreflang || '',
+                    url_2: result.hreflang_tags[1]?.url || '',
+                    hreflang_3: result.hreflang_tags[2]?.hreflang || '',
+                    url_3: result.hreflang_tags[2]?.url || '',
+                    issues: result.issues.join(', ')
+                };
+                
+                addResultRow(displayResult);
+            });
+            
+            resultCount.textContent = `${results.length} results`;
+            resultsPanel.style.display = 'block';
+        }
+
+        async function analyzeUrls(single = true) {
+            if (isProcessing) return;
+            
+            let urls = [];
+            if (single) {
+                const url = singleUrlInput.value.trim();
+                if (!url) {
+                    showMessage('Please enter a URL', 'warning');
+                    return;
+                }
+                urls = [url];
+            } else {
+                const bulkText = bulkUrlsInput.value.trim();
+                if (!bulkText) {
+                    showMessage('Please enter URLs in the bulk field', 'warning');
+                    return;
+                }
+                urls = bulkText.split('\n').filter(url => url.trim());
+                if (urls.length === 0) {
+                    showMessage('No valid URLs found', 'warning');
+                    return;
+                }
+            }
+
+            isProcessing = true;
+            analyzeSingleBtn.disabled = true;
+            analyzeBulkBtn.disabled = true;
+            stopBtn.disabled = false;
+            exportBtn.disabled = true;
+            progressPanel.style.display = 'block';
+            resultsPanel.style.display = 'none';
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        urls: urls,
+                        method: methodSelect.value
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayResults(data.results);
+                exportBtn.disabled = false;
+                showMessage(`Analysis completed! Processed ${data.results.length} URLs`, 'success');
+
+            } catch (error) {
+                showMessage(`Error: ${error.message}`, 'danger');
+            } finally {
+                isProcessing = false;
+                analyzeSingleBtn.disabled = false;
+                analyzeBulkBtn.disabled = false;
+                stopBtn.disabled = true;
+                progressPanel.style.display = 'none';
+            }
+        }
+
+        function stopProcessing() {
+            isProcessing = false;
+            analyzeSingleBtn.disabled = false;
+            analyzeBulkBtn.disabled = false;
+            stopBtn.disabled = true;
+            progressPanel.style.display = 'none';
+            showMessage('Processing stopped', 'warning');
+        }
+
+        async function exportResults() {
+            if (currentResults.length === 0) {
+                showMessage('No results to export', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch('/export', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        results: currentResults
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `hreflang_analysis_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+                
+                showMessage('CSV file downloaded successfully!', 'success');
+
+            } catch (error) {
+                showMessage(`Export error: ${error.message}`, 'danger');
+            }
+        }
+
+        // Initialize
+        showMessage('Welcome to the Professional hreflang Analyzer!', 'info');
+    </script>
+</body>
+</html>
